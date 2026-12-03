@@ -1,30 +1,63 @@
 services:
-  technitium:
-    container_name: technitium
-    hostname: technitium
-    image: docker.io/technitium/dns-server:latest
-    ports:
-      - 5380:5380/tcp
-      - 53:53/tcp
-      - 53:53/udp
-    environment:
-      - DNS_SERVER_DOMAIN=technitium
-      - DNS_SERVER_FORWARDERS=dns.quad9.net:853,dns.adguard-dns.com:853
-      - DNS_SERVER_FORWARDER_PROTOCOL=Quic
-      - DNS_SERVER_ADMIN_PASSWORD=1QAZ2wsx3edc
-      - DNS_SERVER_RECURSION_NETWORK_ACL=192.168.0.0/24,172.16.0.0/14
-      - DNS_SERVER_LOG_FOLDER_PATH=/var/log/technitium/dns
-      - DNS_SERVER_RECURSION=AllowOnlyForPrivateNetworks
-    volumes:
-      - /srv/appdata/technitium/config:/etc/dns
-      - /srv/appdata/technitium/logs:/var/log/technitium/dns
-    restart: unless-stopped
-    pull_policy: always
-    sysctls:
-      - net.ipv4.ip_local_port_range=1024 65535 #remove when using "host" network mode
-    networks:
-      media_net:
-        ipv4_address: 172.18.0.53
+  # technitium:
+  #   container_name: technitium
+  #   hostname: technitium
+  #   image: docker.io/technitium/dns-server:latest
+  #   ports:
+  #     - 5380:5380/tcp
+  #     - 53:53/tcp
+  #     - 53:53/udp
+  #   environment:
+  #     - DNS_SERVER_DOMAIN=technitium
+  #     - DNS_SERVER_FORWARDERS=dns.quad9.net:853,dns.adguard-dns.com:853
+  #     - DNS_SERVER_FORWARDER_PROTOCOL=Quic
+  #     - DNS_SERVER_ADMIN_PASSWORD=1QAZ2wsx3edc
+  #     - DNS_SERVER_RECURSION_NETWORK_ACL=192.168.0.0/24,172.16.0.0/14
+  #     - DNS_SERVER_LOG_FOLDER_PATH=/var/log/technitium/dns
+  #     - DNS_SERVER_RECURSION=AllowOnlyForPrivateNetworks
+  #   volumes:
+  #     - /srv/appdata/technitium/config:/etc/dns
+  #     - /srv/appdata/technitium/logs:/var/log/technitium/dns
+  #   restart: unless-stopped
+  #   pull_policy: always
+  #   sysctls:
+  #     - net.ipv4.ip_local_port_range=1024 65535 #remove when using "host" network mode
+  #   networks:
+  #     media_net:
+  #       ipv4_address: 172.18.0.53
+
+  # unbound:
+  #   container_name: unbound
+  #   image: madnuttah/unbound:latest
+  #   hostname: unbound
+  #   domainname: "jsd178.local"
+  #   ports:
+  #     - 5335:5335/tcp
+  #     - 5335:5335/udp
+  #   networks:
+  #     dns-network:
+  #       ipv4_address: 172.18.0.53 #e.g. 172.20.0.253
+  #       #ipv6_address: <UNBOUND_IPv6_ADDRESS> #e.g. fd11:aa:1234:1234::505
+  #   environment:
+  #     TZ: Europe/London
+  #     UNBOUND_UID: 1000
+  #     UNBOUND_GID: 1000
+  #     HEALTHCHECK_PORT: 5335
+  #     EXTENDED_HEALTHCHECK: false
+  #     # EXTENDED_HEALTHCHECK_DOMAIN: <Domain/host to query>
+  #     ENABLE_STATS: false
+  #   volumes:
+  #     - /srv/appdata/unbound/unbound.conf:/usr/local/unbound/unbound.conf:rw
+  #     - /srv/appdata/unbound/conf.d:/usr/local/unbound/conf.d:rw
+  #     - /srv/appdata/unbound/log.d/unbound.log:/usr/local/unbound/log.d/unbound.log:rw
+  #     - /srv/appdata/unbound/zones.d:/usr/local/unbound/zones.d:rw
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: /usr/local/unbound/sbin/healthcheck.sh
+  #     interval: 60s
+  #     retries: 5
+  #     start_period: 15s
+  #     timeout: 30s
 
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
@@ -93,6 +126,7 @@ services:
     restart: unless-stopped
     networks:
       - media_net
+
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     container_name: lidarr
@@ -156,24 +190,23 @@ services:
       - /srv/media/music:/music
       - /srv/transcode:/transcode
     restart: unless-stopped
+  # postgresql:
+  #   image: postgres
+  #   container_name: postgresql
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: linuxadmin
+  #     POSTGRES_PASSWORD: 1QAZ2wsx3edc
+  #     POSTGRES_DB: technitium
 
-  postgresql:
-    image: postgres
-    container_name: postgresql
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: linuxadmin
-      POSTGRES_PASSWORD: 1QAZ2wsx3edc
-      POSTGRES_DB: technitium
-
-    volumes:
-      - /srv/appdata/postgresql/database:/var/lib/postgresql
-    ports:
-      - 5432:5432
-    dns:
-      - 172.18.0.53
-    networks:
-      - media_net
+  #   volumes:
+  #     - /srv/appdata/postgresql/database:/var/lib/postgresql
+  #   ports:
+  #     - 5432:5432
+  #   dns:
+  #     - 172.18.0.53
+  #   networks:
+  #     - media_net
   # prometheus:
   #   image: prom/prometheus:latest
   #   container_name: prometheus
